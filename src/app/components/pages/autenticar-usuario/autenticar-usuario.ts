@@ -38,7 +38,11 @@ export class AutenticarUsuario {
     this.http.post<any>("http://localhost:8082/api/v1/usuario/autenticar", this.formAutenticar.value)
       .subscribe({
         next: (resposta) => { // Capturando a resposta de sucesso da API
-          console.log(resposta);
+          // Salvar os dados obtidos em uma sessão do navegador
+          sessionStorage.setItem("usuario", JSON.stringify(resposta));
+
+          // Redirecionando o usuário para a página de dashboard
+          window.location.href = "/dashboard";
         },
         error: (e) => { // Capturando a resposta de erro da API
           this.mensagemErro.set(e.error.mensagem);
