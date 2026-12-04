@@ -5,12 +5,13 @@
       <p class="mt-2 text-sm text-slate-400">Preencha seus dados para começar</p>
     </div>
 
-    <form class="space-y-5">
+    <form [formGroup]="formCriarUsuario" (ngSubmit)="criarUsuario()" class="space-y-5">
       <div>
         <label for="nome" class="mb-2 block text-sm font-medium text-slate-200">Nome</label>
         <input
           id="nome"
           name="nome"
+          formControlName="nome"
           type="text"
           autocomplete="name"
           required
@@ -19,11 +20,24 @@
         />
       </div>
 
+      @if(formCriarUsuario.get("nome")?.touched && formCriarUsuario.get("nome")?.invalid) {
+        <div class="text-sm text-red-500">
+          @if(formCriarUsuario.get("nome")?.errors?.["required"]) {
+            <span>O campo nome é obrigatório.</span>
+          }
+
+          @if(formCriarUsuario.get("nome")?.errors?.["minlength"]) {
+            <span>O nome deve ter pelo menos 6 caracteres.</span>
+          }
+        </div>
+      }
+
       <div>
         <label for="email" class="mb-2 block text-sm font-medium text-slate-200">E-mail</label>
         <input
           id="email"
           name="email"
+          formControlName="email"
           type="email"
           autocomplete="email"
           required
@@ -32,11 +46,24 @@
         />
       </div>
 
+      @if(formCriarUsuario.get("email")?.touched && formCriarUsuario.get("email")?.invalid) {
+        <div class="text-sm text-red-500">
+          @if(formCriarUsuario.get("email")?.errors?.["required"]) {
+            <span>O campo email é obrigatório.</span>
+          }
+          
+          @if(formCriarUsuario.get("email")?.errors?.["email"]) {
+            <span>O campo email deve ser um endereço válido.</span>
+          }
+        </div>
+      }
+
       <div>
         <label for="senha" class="mb-2 block text-sm font-medium text-slate-200">Senha</label>
         <input
           id="senha"
           name="senha"
+          formControlName="senha"
           type="password"
           autocomplete="new-password"
           required
@@ -45,9 +72,27 @@
         />
       </div>
 
+        
+      @if(formCriarUsuario.get("senha")?.touched && formCriarUsuario.get("senha")?.invalid) {
+        <div class="text-sm text-red-500">
+          @if(formCriarUsuario.get("senha")?.errors?.["required"]) {
+            <span>O campo senha é obrigatório.</span>
+          }
+          
+          @if(formCriarUsuario.get("senha")?.errors?.["pattern"]) {
+            <span>A senha deve ter pelo menos 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais.</span>
+          }
+        </div>
+      }
+
       <button
         type="submit"
-        class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-950"
+        [disabled]="formCriarUsuario.invalid"
+        class="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white
+              shadow-lg shadow-blue-950/30 transition
+              enabled:hover:bg-blue-500
+              disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 disabled:shadow-none
+              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
       >
         Criar conta
       </button>
