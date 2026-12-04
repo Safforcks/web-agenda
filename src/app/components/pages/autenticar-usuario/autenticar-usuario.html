@@ -11,12 +11,19 @@
       <p class="mt-2 text-sm text-slate-400">Entre com sua conta para continuar</p>
     </div>
 
-    <form class="space-y-5">
+    @if(mensagemErro() !== '') {
+      <div class="mb-4 rounded-lg bg-red-500/20 p-4 text-sm text-red-200">
+        {{ mensagemErro() }}
+      </div>
+    }
+
+    <form [formGroup]="formAutenticar" (ngSubmit)="autenticarUsuario()" class="space-y-5">
       <div>
         <label for="email" class="mb-2 block text-sm font-medium text-slate-200">E-mail</label>
         <input
           id="email"
           name="email"
+          formControlName="email"
           type="email"
           autocomplete="email"
           required
@@ -25,11 +32,24 @@
         />
       </div>
 
+        @if(formAutenticar.get("email")?.touched && formAutenticar.get("email")?.invalid) {
+        <div class="text-sm text-red-500">
+          @if(formAutenticar.get("email")?.errors?.["required"]) {
+            <span>O campo email é obrigatório.</span>
+          }
+          
+          @if(formAutenticar.get("email")?.errors?.["email"]) {
+            <span>O campo email deve ser um endereço válido.</span>
+          }
+        </div>
+      }
+
       <div>
         <label for="senha" class="mb-2 block text-sm font-medium text-slate-200">Senha</label>
         <input
           id="senha"
           name="senha"
+          formControlName="senha"
           type="password"
           autocomplete="current-password"
           required
@@ -38,8 +58,21 @@
         />
       </div>
 
+      @if(formAutenticar.get("senha")?.touched && formAutenticar.get("senha")?.invalid) {
+        <div class="text-sm text-red-500">
+          @if(formAutenticar.get("senha")?.errors?.["required"]) {
+            <span>O campo senha é obrigatório.</span>
+          }
+          
+          @if(formAutenticar.get("senha")?.errors?.["pattern"]) {
+            <span>A senha deve ter pelo menos 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais.</span>
+          }
+        </div>
+      }
+
       <button
         type="submit"
+        [disabled]="formAutenticar.invalid"
         class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-950"
       >
         Entrar
