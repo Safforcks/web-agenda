@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Navbar } from '../../shared/navbar/navbar';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'app-cadastrar-tarefa',
@@ -42,12 +42,17 @@ export class CadastrarTarefa {
     // Preencher o email do usuário na requisição
     this.formCadastro.get("usuario")?.setValue(usuario.email);
 
+    // Configurar o envio do TOKEN JWT (autenticação)
+    const headers = new HttpHeaders({
+      "Authorization": "Bearer " + usuario.accessToken
+    });
+
     // Limpar as mensagens
     this.mensagemSucesso.set("");
     this.mensagemErro.set("");
 
     // Enviando uma requisição para cadastrar tarefa no Back-End
-    this.http.post("http://localhost:8083/api/v1/tarefas", this.formCadastro.value)
+    this.http.post("http://localhost:8083/api/v1/tarefas", this.formCadastro.value, { headers })
       .subscribe({ // Aguardando a resposta da API
         next: (response) => { // Capturando resposta de sucesso
           console.log(response);
