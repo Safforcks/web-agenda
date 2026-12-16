@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Navbar } from '../../shared/navbar/navbar';
 
@@ -30,6 +31,7 @@ interface PaginaTarefas {
 })
 export class ConsultarTarefas {
   private http = inject(HttpClient);
+  private router = inject(Router);
   private readonly tamanhoPagina = 10;
 
   formConsulta = new FormGroup({
@@ -87,6 +89,10 @@ export class ConsultarTarefas {
     }
 
     this.buscarPagina(dataInicio, dataFim, pagina);
+  }
+
+  editarTarefa(tarefa: Tarefa) {
+    this.router.navigate(['/editar-tarefas'], { state: { tarefa } });
   }
 
   excluirTarefa(tarefa: Tarefa) {
