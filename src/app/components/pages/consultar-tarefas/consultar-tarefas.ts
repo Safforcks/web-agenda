@@ -44,6 +44,7 @@ export class ConsultarTarefas {
   mensagemSucesso = signal('');
   carregando = signal(false);
   excluindoId = signal<string | null>(null);
+  atualizandoStatusId = signal<string | null>(null);
   pesquisaRealizada = signal(false);
   paginaAtual = signal(0);
   totalPaginas = signal(0);
@@ -82,6 +83,7 @@ export class ConsultarTarefas {
       !dataInicio ||
       !dataFim ||
       this.excluindoId() !== null ||
+      this.atualizandoStatusId() !== null ||
       pagina < 0 ||
       pagina >= this.totalPaginas()
     ) {
@@ -95,7 +97,53 @@ export class ConsultarTarefas {
     this.router.navigate(['/editar-tarefas'], { state: { tarefa } });
   }
 
+  alternarStatusTarefa(tarefa: Tarefa) {
+    if (this.excluindoId() !== null || this.atualizandoStatusId() !== null) {
+      return;
+    }
+
+    const headers = this.obterHeadersAutenticacao();
+    if (!headers) {
+      return;
+    }
+
+    const finalizado = !tarefa.finalizado;
+    this.mensagemErro.set('');
+    this.mensagemSucesso.set('');
+    this.atualizandoStatusId.set(tarefa.id);
+
+    this.http.patch<void>(
+      `http://localhost:8083/api/v1/tarefas/${encodeURIComponent(tarefa.id)}`,
+      finalizado,
+      { headers },
+    ).subscribe({
+      next: () => {
+        this.atualizandoStatusId.set(null);
+        this.mensagemSucesso.set(
+          finalizado ? 'Tarefa finalizada com sucesso!' : 'Tarefa marcada como pendente com sucesso!',
+        );
+
+        const { dataInicio, dataFim } = this.formConsulta.getRawValue();
+        if (dataInicio && dataFim) {
+          this.buscarPagina(dataInicio, dataFim, this.paginaAtual());
+        }
+      },
+      error: (erro) => {
+        this.atualizandoStatusId.set(null);
+        this.mensagemErro.set(
+          typeof erro.error?.mensagem === 'string'
+            ? erro.error.mensagem
+            : 'Erro ao atualizar o status da tarefa. Tente novamente.',
+        );
+      },
+    });
+  }
+
   excluirTarefa(tarefa: Tarefa) {
+    if (this.atualizandoStatusId() !== null || this.excluindoId() !== null) {
+      return;
+    }
+
     if (!window.confirm(`Deseja realmente excluir a tarefa "${tarefa.nome}"?`)) {
       return;
     }
