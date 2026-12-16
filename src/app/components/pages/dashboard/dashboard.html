@@ -1,14 +1,132 @@
 <main class="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
+  <app-navbar />
 
-  <app-navbar/>
-
-  <section class="mx-auto flex max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-    <div class="max-w-2xl">
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="mb-8">
       <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-400">Sua organização começa aqui</p>
-      <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">Bem-vindo ao WebAgenda!</h1>
-      <p class="mt-5 text-base leading-7 text-slate-300 sm:text-lg">
-        Organize sua rotina em um só lugar. Cadastre tarefas, acompanhe seus compromissos e mantenha seu dia sempre em ordem.
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Dashboard</h1>
+      <p class="mt-3 text-base leading-7 text-slate-300">
+        Acompanhe o resumo das suas tarefas no período selecionado.
       </p>
     </div>
+
+    <form
+      [formGroup]="formConsulta"
+      (ngSubmit)="consultarTarefas()"
+      class="mb-8 rounded-2xl border border-blue-800/50 bg-slate-950/60 p-6 shadow-xl shadow-slate-950/20 sm:p-8"
+    >
+      <div class="grid gap-6 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div>
+          <label for="dataInicio" class="mb-2 block text-sm font-medium text-slate-200">Data de início</label>
+          <input
+            id="dataInicio"
+            name="dataInicio"
+            type="date"
+            formControlName="dataInicio"
+            required
+            class="w-full rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-3 text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20"
+          />
+        </div>
+
+        <div>
+          <label for="dataFim" class="mb-2 block text-sm font-medium text-slate-200">Data de fim</label>
+          <input
+            id="dataFim"
+            name="dataFim"
+            type="date"
+            formControlName="dataFim"
+            required
+            class="w-full rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-3 text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20"
+          />
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="formConsulta.invalid || carregando()"
+          class="rounded-lg bg-blue-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ carregando() ? 'Consultando...' : 'Consultar' }}
+        </button>
+      </div>
+    </form>
+
+    @if (mensagemErro()) {
+      <div class="mb-6 rounded-lg border border-red-400/30 bg-red-950/50 px-4 py-3 text-sm text-red-200" role="alert">
+        {{ mensagemErro() }}
+      </div>
+    }
+
+    @if (carregando()) {
+      <p class="py-10 text-center text-slate-300" role="status">Carregando resumo das tarefas...</p>
+    } @else if (resumo(); as dados) {
+      <div class="space-y-6">
+        <section class="rounded-2xl border border-blue-800/50 bg-slate-950/60 p-6 shadow-xl shadow-slate-950/20 sm:p-8">
+          <p class="text-sm font-medium text-slate-400">Total de tarefas no período</p>
+          <p class="mt-2 text-4xl font-bold tracking-tight text-white">{{ dados.total }}</p>
+        </section>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <section class="rounded-2xl border border-blue-800/50 bg-slate-950/60 p-6 shadow-xl shadow-slate-950/20 sm:p-8">
+            <h2 class="text-lg font-semibold text-white">Tarefas por prioridade</h2>
+            <div class="mt-6 space-y-5">
+              @for (prioridade of prioridades; track prioridade) {
+                <div>
+                  <div class="mb-2 flex items-center justify-between text-sm">
+                    <span class="font-medium text-slate-300">{{ prioridade }}</span>
+                    <span class="font-semibold text-white">{{ dados.porPrioridade[prioridade] }}</span>
+                  </div>
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      class="h-full rounded-full bg-blue-400 transition-all"
+                      [style.width.%]="percentual(dados.porPrioridade[prioridade], dados.total)"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-blue-800/50 bg-slate-950/60 p-6 shadow-xl shadow-slate-950/20 sm:p-8">
+            <h2 class="text-lg font-semibold text-white">Situação das tarefas</h2>
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-xl border border-emerald-400/20 bg-emerald-950/30 p-5">
+                <p class="text-sm font-medium text-emerald-200">Finalizadas</p>
+                <p class="mt-2 text-3xl font-bold text-white">{{ dados.finalizadas }}</p>
+              </div>
+              <div class="rounded-xl border border-amber-400/20 bg-amber-950/30 p-5">
+                <p class="text-sm font-medium text-amber-200">Pendentes</p>
+                <p class="mt-2 text-3xl font-bold text-white">{{ dados.pendentes }}</p>
+              </div>
+            </div>
+            <div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-800">
+              <div
+                class="h-full rounded-full bg-emerald-400 transition-all"
+                [style.width.%]="percentual(dados.finalizadas, dados.total)"
+              ></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="rounded-2xl border border-blue-800/50 bg-slate-950/60 p-6 shadow-xl shadow-slate-950/20 sm:p-8">
+          <h2 class="text-lg font-semibold text-white">Tarefas por categoria</h2>
+          <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @for (categoria of categorias; track categoria) {
+              <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm font-medium text-slate-300">{{ categoria }}</span>
+                  <span class="text-lg font-bold text-white">{{ dados.porCategoria[categoria] }}</span>
+                </div>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                  <div
+                    class="h-full rounded-full bg-cyan-400 transition-all"
+                    [style.width.%]="percentual(dados.porCategoria[categoria], dados.total)"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
   </section>
 </main>
